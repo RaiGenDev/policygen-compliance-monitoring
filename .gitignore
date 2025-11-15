@@ -1,0 +1,396 @@
+# PolicyGen Compliance Monitoring - Git Ignore File
+
+# ============================================
+# SENSITIVE FILES (NEVER COMMIT THESE!)
+# ============================================
+
+# Environment variables with credentials
+.env
+.env.local
+.env.production
+.env.development
+.env.test
+*.env
+
+# Credential files
+credentials.json
+secrets.json
+config.private.json
+*.key
+*.pem
+*.p12
+*.pfx
+
+# API keys and tokens
+api-keys.txt
+tokens.txt
+secrets/
+
+# ============================================
+# N8N SPECIFIC
+# ============================================
+
+# n8n database (if using SQLite)
+*.db
+*.sqlite
+*.sqlite3
+database.sqlite
+
+# n8n data directory
+.n8n/
+n8n-data/
+~/.n8n/
+
+# n8n logs
+n8n.log
+n8n-*.log
+
+# n8n encryption key
+encryption-key.txt
+
+# Workflow backups (exclude automatic backups)
+workflows/backup/
+workflows/*.backup.json
+workflows/*-backup-*.json
+
+# ============================================
+# NODE.JS / NPM
+# ============================================
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Package manager lock files (optional - remove if you want to track these)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Node version managers
+.nvmrc
+.node-version
+
+# ============================================
+# LOGS
+# ============================================
+
+# Application logs
+logs/
+*.log
+log.txt
+error.log
+access.log
+combined.log
+
+# PM2 logs (if using PM2 for process management)
+.pm2/
+pm2.log
+
+# ============================================
+# OPERATING SYSTEM FILES
+# ============================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# ============================================
+# IDE & EDITOR FILES
+# ============================================
+
+# Visual Studio Code
+.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# JetBrains IDEs (IntelliJ, WebStorm, etc.)
+.idea/
+*.iml
+*.iws
+*.ipr
+.idea_modules/
+out/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Atom
+.atom/
+
+# Vim
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+Session.vim
+Sessionx.vim
+.netrwhist
+tags
+[._]*.un~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ============================================
+# DOCKER
+# ============================================
+
+# Docker files (if you add Docker support later)
+docker-compose.override.yml
+.dockerignore
+
+# Docker volumes
+volumes/
+data/
+
+# ============================================
+# TESTING
+# ============================================
+
+# Test coverage
+coverage/
+*.coverage
+.nyc_output/
+.coverage.*
+htmlcov/
+
+# Test results
+test-results/
+test-output/
+*.test.log
+
+# Jest
+.jest/
+
+# ============================================
+# BUILD & TEMPORARY FILES
+# ============================================
+
+# Build outputs
+dist/
+build/
+out/
+*.min.js
+*.min.css
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.backup
+*.old
+
+# Cache directories
+.cache/
+.parcel-cache/
+.npm/
+.eslintcache
+.stylelintcache
+
+# ============================================
+# DATABASE FILES
+# ============================================
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# Database dumps
+*.sql
+*.dump
+backup.sql
+database-backup-*.sql
+
+# ============================================
+# DOCUMENTATION (OPTIONAL)
+# ============================================
+
+# Compiled documentation
+# Uncomment if you generate documentation
+# docs/_build/
+# docs/.doctrees/
+# site/
+
+# ============================================
+# CUSTOM APPLICATION FILES
+# ============================================
+
+# Compliance monitoring specific
+
+# Processed RSS feed cache
+cache/
+rss-cache/
+*.cache
+
+# Exported compliance reports
+reports/
+exports/
+*.csv
+*.xlsx
+!docs/*.xlsx
+
+# Email templates (if you want to keep templates in docs/)
+# email-templates/*.html
+# !email-templates/default.html
+
+# ============================================
+# SECURITY & BACKUPS
+# ============================================
+
+# SSL/TLS certificates
+*.crt
+*.cer
+*.der
+*.key
+*.pem
+*.p7b
+*.p7c
+*.p12
+*.pfx
+ssl/
+
+# Backup files
+backup/
+backups/
+*.backup
+*-backup-*
+*.bak
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# ============================================
+# PYTHON (if you add Python scripts)
+# ============================================
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.python-version
+
+# ============================================
+# OPTIONAL: FILES TO ALWAYS INCLUDE
+# ============================================
+
+# Force include these files even if matched above
+!.gitkeep
+!README.md
+!LICENSE
+!.env.example
+
+# ============================================
+# EXCEPTIONS (Force Include)
+# ============================================
+
+# Include example/template files
+!*.example
+!*.template
+!*.sample
+
+# Include documentation
+!docs/**/*.md
+!docs/**/*.pdf
+
+# Include workflow files (but not backups)
+!workflows/compliance-monitoring.json
+
+# ============================================
+# PROJECT SPECIFIC
+# ============================================
+
+# n8n workflow exports (automatic exports)
+# workflows/*-export-*.json
+
+# Test emails (if you save test email HTML locally)
+test-emails/
+*.test.html
+
+# Local configuration overrides
+config.local.json
+settings.local.json
+
+# User-specific files
+.user
+.personal
+
+# ============================================
+# END OF .GITIGNORE
+# ============================================
+
+# IMPORTANT NOTES:
+# 1. This .gitignore is comprehensive and may include more than needed
+# 2. The .env file is CRITICAL to exclude - contains sensitive credentials
+# 3. Review this file periodically and remove unused patterns
+# 4. Use 'git check-ignore -v <filename>' to debug ignore rules
+# 5. If you accidentally committed sensitive files:
+#    - Use 'git rm --cached <file>' to untrack
+#    - Use 'git filter-branch' or BFG to remove from history
+#    - Rotate all exposed credentials immediately

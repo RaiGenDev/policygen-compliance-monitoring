@@ -1,0 +1,410 @@
+{
+  "name": "Compliance Monitoring Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "01c7e9b8-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+      "name": "Weekly Compliance Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "url": "https://www.lexology.com/rss/gtdt/privacy-data-protection",
+        "options": {
+          "limit": 20
+        }
+      },
+      "id": "02c8f0c9-2b3c-5d4e-9f0a-1b2c3d4e5f6a",
+      "name": "Lexology Privacy Law Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://iapp.org/news/feed/",
+        "options": {
+          "limit": 20
+        }
+      },
+      "id": "03d9e1d0-3c4d-6e5f-0a1b-2c3d4e5f6a7b",
+      "name": "IAPP Privacy News Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        460,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "04e0f2e1-4d5e-7f6a-1b2c-3d4e5f6a7b8c",
+      "name": "Combine RSS Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "GDPR",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f2",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "CCPA",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f3",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "POPIA",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f4",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "AI Act",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f5",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "CPRA",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f6",
+              "leftValue": "={{ $json.description }}",
+              "rightValue": "privacy regulation",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f7",
+              "leftValue": "={{ $json.description }}",
+              "rightValue": "data protection",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "05f1e3f2-5e6f-8a7b-2c3d-4e5f6a7b8c9d",
+      "name": "Filter Privacy Regulations",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract and format article details\nconst items = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n  \n  // Trim description to 300 characters\n  let description = data.description || '';\n  if (description.length > 300) {\n    description = description.substring(0, 297) + '...';\n  }\n  \n  // Format date\n  let formattedDate = 'N/A';\n  if (data.pubDate || data.isoDate) {\n    const dateObj = new Date(data.pubDate || data.isoDate);\n    formattedDate = dateObj.toLocaleDateString('en-US', {\n      year: 'numeric',\n      month: 'long',\n      day: 'numeric'\n    });\n  }\n  \n  // Determine source\n  let source = 'Unknown';\n  if (data.link && data.link.includes('lexology.com')) {\n    source = 'Lexology';\n  } else if (data.link && data.link.includes('iapp.org')) {\n    source = 'IAPP';\n  }\n  \n  items.push({\n    json: {\n      title: data.title || 'No title',\n      link: data.link || '',\n      pubDate: formattedDate,\n      description: description,\n      source: source,\n      rawData: data\n    }\n  });\n}\n\nreturn items;"
+      },
+      "id": "06a2f4a3-6f7a-9b8c-3d4e-5f6a7b8c9d0e",
+      "name": "Extract Article Details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "07b3e5b4-7a8b-0c9d-4e5f-6a7b8c9d0e1f",
+      "name": "Collect All Updates",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.data.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "08c4f6c5-8b9c-1d0e-5f6a-7b8c9d0e1f2a",
+      "name": "Any Updates Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "compliance@yourdomain.com",
+        "toEmail": "CONFIGURE_YOUR_EMAIL@example.com",
+        "subject": "={{ \"🚨 Compliance Alert: \" + $now.format('MMM D, YYYY') + \" - \" + $json.data.length + \" Updates\" }}",
+        "emailType": "html",
+        "message": "={{ \"<!DOCTYPE html>\\n<html>\\n<head>\\n  <style>\\n    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }\\n    .header { background-color: #1e3a8a; color: white; padding: 20px; text-align: center; }\\n    .content { padding: 20px; }\\n    .article { border-left: 4px solid #3b82f6; padding: 15px; margin: 15px 0; background-color: #f8fafc; }\\n    .article h3 { margin-top: 0; color: #1e40af; }\\n    .meta { color: #64748b; font-size: 0.9em; }\\n    .source { display: inline-block; background-color: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 3px; font-weight: bold; }\\n    .actions { background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; }\\n    .footer { background-color: #f1f5f9; padding: 15px; text-align: center; font-size: 0.85em; color: #64748b; }\\n    a { color: #2563eb; text-decoration: none; }\\n    a:hover { text-decoration: underline; }\\n  </style>\\n</head>\\n<body>\\n  <div class=\\\"header\\\">\\n    <h1>🚨 Compliance Regulatory Alert</h1>\\n    <p>Weekly Privacy & Data Protection Updates</p>\\n    <p>\" + $now.format('MMMM D, YYYY') + \"</p>\\n  </div>\\n  \\n  <div class=\\\"content\\\">\\n    <p>Good day,</p>\\n    <p>Your automated compliance monitoring system has detected <strong>\" + $json.data.length + \" new regulatory updates</strong> related to GDPR, CCPA, POPIA, and the EU AI Act.</p>\\n    \\n    <h2>📋 Updates Detected:</h2>\\n    \" + $json.data.map((article, index) => {\\n      return `<div class=\\\"article\\\">\\n        <h3>${index + 1}. ${article.title}</h3>\\n        <div class=\\\"meta\\\">\\n          <span class=\\\"source\\\">${article.source}</span> | \\n          <span>📅 ${article.pubDate}</span>\\n        </div>\\n        <p>${article.description}</p>\\n        <p><a href=\\\"${article.link}\\\" target=\\\"_blank\\\">🔗 Read full article →</a></p>\\n      </div>`;\\n    }).join('') + \"\\n    \\n    <div class=\\\"actions\\\">\\n      <h3>⚡ Recommended Actions:</h3>\\n      <ol>\\n        <li><strong>Review Each Update:</strong> Click through to read full articles and assess impact</li>\\n        <li><strong>Assess Relevance:</strong> Determine which regulations apply to your operations</li>\\n        <li><strong>Document Changes:</strong> Record any new compliance requirements</li>\\n        <li><strong>Update Policies:</strong> Modify internal policies and procedures as needed</li>\\n        <li><strong>Notify Stakeholders:</strong> Inform relevant teams of compliance changes</li>\\n        <li><strong>Schedule Review:</strong> Set up legal/compliance team review meeting</li>\\n      </ol>\\n    </div>\\n    \\n    <p><strong>Next scheduled scan:</strong> Next Monday at 9:00 AM (Africa/Johannesburg)</p>\\n  </div>\\n  \\n  <div class=\\\"footer\\\">\\n    <p><strong>Disclaimer:</strong> This is an automated monitoring alert. Information provided is sourced from public RSS feeds and should be independently verified. This does not constitute legal advice. Consult with qualified legal counsel for compliance guidance.</p>\\n    <p>Powered by n8n Compliance Monitoring System | PolicyGen</p>\\n    <p>To modify alert settings or unsubscribe, update your n8n workflow configuration.</p>\\n  </div>\\n</body>\\n</html>\" }}",
+        "options": {}
+      },
+      "id": "09d5e7d6-9c0d-2e1f-6a7b-8c9d0e1f2a3b",
+      "name": "Send Compliance Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1780,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "CONFIGURE_SMTP_CREDENTIALS",
+          "name": "SMTP Account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "10e6f8e7-0d1e-3f2a-7b8c-9d0e1f2a3b4c",
+      "name": "No Updates",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        400
+      ],
+      "notes": "Workflow ends here if no updates are found"
+    },
+    {
+      "parameters": {
+        "fromEmail": "compliance@yourdomain.com",
+        "toEmail": "admin@yourdomain.com",
+        "subject": "ERROR: Compliance Monitoring Workflow Failed",
+        "emailType": "html",
+        "message": "={{ \"<!DOCTYPE html>\\n<html>\\n<head>\\n  <style>\\n    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }\\n    .header { background-color: #dc2626; color: white; padding: 20px; text-align: center; }\\n    .content { padding: 20px; }\\n    .error-box { background-color: #fee2e2; border-left: 4px solid #dc2626; padding: 15px; margin: 15px 0; }\\n    .troubleshooting { background-color: #f0f9ff; border-left: 4px solid #0284c7; padding: 15px; margin: 15px 0; }\\n    pre { background-color: #1f2937; color: #f3f4f6; padding: 10px; overflow-x: auto; }\\n  </style>\\n</head>\\n<body>\\n  <div class=\\\"header\\\">\\n    <h1>⚠️ Workflow Error Alert</h1>\\n    <p>Compliance Monitoring System Failure</p>\\n  </div>\\n  \\n  <div class=\\\"content\\\">\\n    <p>The compliance monitoring workflow encountered an error and failed to complete.</p>\\n    \\n    <div class=\\\"error-box\\\">\\n      <h3>Error Details:</h3>\\n      <p><strong>Node:</strong> \" + ($node.name || 'Unknown') + \"</p>\\n      <p><strong>Time:</strong> \" + $now.format('YYYY-MM-DD HH:mm:ss') + \"</p>\\n      <p><strong>Message:</strong></p>\\n      <pre>\" + ($json.error?.message || JSON.stringify($json.error) || 'No error details available') + \"</pre>\\n    </div>\\n    \\n    <div class=\\\"troubleshooting\\\">\\n      <h3>🔧 Troubleshooting Steps:</h3>\\n      <ol>\\n        <li><strong>Check RSS Feeds:</strong> Verify that Lexology and IAPP RSS feeds are accessible</li>\\n        <li><strong>Network Connection:</strong> Ensure n8n has internet connectivity</li>\\n        <li><strong>SMTP Settings:</strong> Verify email credentials are configured correctly</li>\\n        <li><strong>Workflow Configuration:</strong> Review node settings in n8n editor</li>\\n        <li><strong>n8n Logs:</strong> Check n8n server logs for additional details</li>\\n        <li><strong>Manual Test:</strong> Try running the workflow manually from n8n interface</li>\\n      </ol>\\n    </div>\\n    \\n    <p><strong>Action Required:</strong> Please investigate and resolve the issue. The automated compliance monitoring will not function until this is fixed.</p>\\n  </div>\\n</body>\\n</html>\" }}",
+        "options": {}
+      },
+      "id": "11f7e9f8-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "name": "Send Error Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1340,
+        520
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "CONFIGURE_SMTP_CREDENTIALS",
+          "name": "SMTP Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Compliance Check": {
+      "main": [
+        [
+          {
+            "node": "Lexology Privacy Law Feed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IAPP Privacy News Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lexology Privacy Law Feed": {
+      "main": [
+        [
+          {
+            "node": "Combine RSS Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IAPP Privacy News Feed": {
+      "main": [
+        [
+          {
+            "node": "Combine RSS Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine RSS Feeds": {
+      "main": [
+        [
+          {
+            "node": "Filter Privacy Regulations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Privacy Regulations": {
+      "main": [
+        [
+          {
+            "node": "Extract Article Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Article Details": {
+      "main": [
+        [
+          {
+            "node": "Collect All Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect All Updates": {
+      "main": [
+        [
+          {
+            "node": "Any Updates Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Updates Found?": {
+      "main": [
+        [
+          {
+            "node": "Send Compliance Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "11f7e9f8-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "createdAt": "2025-11-15T00:00:00.000Z",
+      "updatedAt": "2025-11-15T00:00:00.000Z",
+      "id": "1",
+      "name": "compliance"
+    },
+    {
+      "createdAt": "2025-11-15T00:00:00.000Z",
+      "updatedAt": "2025-11-15T00:00:00.000Z",
+      "id": "2",
+      "name": "privacy"
+    },
+    {
+      "createdAt": "2025-11-15T00:00:00.000Z",
+      "updatedAt": "2025-11-15T00:00:00.000Z",
+      "id": "3",
+      "name": "monitoring"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2025-11-15T00:00:00.000Z",
+  "versionId": "1"
+}
